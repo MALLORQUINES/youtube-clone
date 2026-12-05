@@ -6,6 +6,44 @@ const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ffmpeg = require('fluent-ffmpeg');
+
+function resolveFfmpegPath() {
+  if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
+    return process.env.FFMPEG_PATH;
+  }
+  const candidates = [
+    path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'),
+    'C:\\ProgramData\\chocolatey\\bin\\ffmpeg.exe',
+    'C:\\ffmpeg\\bin\\ffmpeg.exe'
+  ];
+  const wingetPackagesDir = path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'WinGet', 'Packages');
+  if (fs.existsSync(wingetPackagesDir)) {
+    try {
+      const entries = fs.readdirSync(wingetPackagesDir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (entry.isDirectory() && entry.name.toLowerCase().includes('ffmpeg')) {
+          const pkgRoot = path.join(wingetPackagesDir, entry.name);
+          const stack = [pkgRoot];
+          while (stack.length > 0) {
+            const current = stack.pop();
+            const items = fs.readdirSync(current, { withFileTypes: true });
+            for (const item of items) {
+              const full = path.join(current, item.name);
+              if (item.isDirectory()) stack.push(full);
+              else if (item.name.toLowerCase() === 'ffmpeg.exe') candidates.push(full);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  return candidates.find((p) => p && fs.existsSync(p)) || null;
+}
+
+const detectedFfmpeg = resolveFfmpegPath();
+if (detectedFfmpeg) {
+  ffmpeg.setFfmpegPath(detectedFfmpeg);
+}
 const { OAuth2Client } = require('google-auth-library');
 const path = require('path');
 const fs = require('fs');
@@ -229,6 +267,7 @@ async function processNextJob() {
     const video = db.videos.find(v => v.id === videoId);
     if (video) {
       video.status = 'error';
+      video.error_message = err.message || 'Error al procesar el video';
       saveDB();
     }
   } finally {
