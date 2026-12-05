@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import Hls from 'hls.js';
+import { posKey, getSavedWatchInfo, recordLocalWatchHistory } from './utils/watchProgress';
 import {
   Menu, Search, Upload, Home, PlaySquare, Clock, ThumbsUp,
   Share2, Maximize2, Minimize2, Tv, X, Send, MessageSquare, User, LogOut,
@@ -8,7 +9,7 @@ import {
 } from 'lucide-react';
 
 const API_URL = '/api';
-const CATEGORIES = ['Todo', 'Tecnología', 'Gaming', 'Música', 'Programación', 'Directos', 'Ciencia'];
+const CATEGORIES = ['Todo', 'TecnologÃ­a', 'Gaming', 'MÃºsica', 'ProgramaciÃ³n', 'Directos', 'Ciencia'];
 
 function Avatar({ name, color, url, size = 'w-9 h-9 text-sm' }) {
   if (url) {
@@ -21,30 +22,6 @@ function Avatar({ name, color, url, size = 'w-9 h-9 text-sm' }) {
   );
 }
 
-function getSavedWatchInfo(video) {
-  if (!video?.id) return { sec: 0, pct: 0, finished: false };
-  const raw = Number(localStorage.getItem(`tubepro_pos_${video.id}`) || 0);
-  const sec = Number.isFinite(raw) && raw > 0 ? raw : 0;
-  const dur = Number(video?.duration || video?.duration_sec || 0);
-  if (dur > 0 && sec > 0) {
-    const pct = Math.min(100, Math.round((sec / dur) * 100));
-    return { sec, pct, finished: pct >= 92 };
-  }
-  return { sec, pct: sec > 2 ? 35 : 0, finished: false };
-}
-
-function recordLocalWatchHistory(video) {
-  if (!video?.id) return;
-  try {
-    const key = 'tubepro_watch_history';
-    const current = JSON.parse(localStorage.getItem(key) || '[]');
-    const filtered = Array.isArray(current)
-      ? current.filter((item) => String(item?.id) !== String(video.id))
-      : [];
-    const updated = [{ ...video, watched_at: new Date().toISOString() }, ...filtered].slice(0, 40);
-    localStorage.setItem(key, JSON.stringify(updated));
-  } catch (_) {}
-}
 function sortFeedVideos(videos, sortBy = 'recent') {
   const list = Array.isArray(videos) ? [...videos] : [];
   if (sortBy === 'views') {
@@ -122,7 +99,7 @@ function VideoPlayer({ video, theaterMode, onToggleTheater, isMini, onExpandMini
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !src) return;
-    const key = video?.id ? `tubepro_pos_${video.id}` : null;
+    const key = posKey(video?.id);
     const saved = key ? Number(localStorage.getItem(key) || 0) : 0;
     let done = false;
 
@@ -274,8 +251,8 @@ function VideoPlayer({ video, theaterMode, onToggleTheater, isMini, onExpandMini
       {!isMini && chapters.length > 0 && (
         <div className="bg-[#181818] border border-zinc-800/80 rounded-xl p-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Capítulos</span>
-            <span className="text-[11px] text-zinc-500">Espacio/K pausar · J/L ±10s · M silenciar · F pantalla completa</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">CapÃ­tulos</span>
+            <span className="text-[11px] text-zinc-500">Espacio/K pausar Â· J/L Â±10s Â· M silenciar Â· F pantalla completa</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {chapters.map((ch, idx) => {
@@ -423,7 +400,7 @@ export default function App() {
     setUser(data.user);
     setAuthModal(false);
     setAuthError('');
-    showToast(`Sesión iniciada como ${data.user.channel_name}`);
+    showToast(`SesiÃ³n iniciada como ${data.user.channel_name}`);
   };
 
   const handleGoogleLogin = async () => {
@@ -487,13 +464,13 @@ export default function App() {
     e.stopPropagation();
     await fetch(`${API_URL}/searches/${id}`, { method: 'DELETE', headers: authHeaders });
     setSearchHistory(prev => prev.filter(item => item.id !== id));
-    showToast('Búsqueda eliminada');
+    showToast('BÃºsqueda eliminada');
   };
 
   const clearSearchHistory = async () => {
     await fetch(`${API_URL}/searches`, { method: 'DELETE', headers: authHeaders });
     setSearchHistory([]);
-    showToast('Historial de búsquedas borrado');
+    showToast('Historial de bÃºsquedas borrado');
   };
 
   const handleAuthSubmit = async (e) => {
@@ -507,7 +484,7 @@ export default function App() {
       body: JSON.stringify(payload)
     });
     const data = await res.json();
-    if (!res.ok) return setAuthError(data.error || 'Error de autenticación');
+    if (!res.ok) return setAuthError(data.error || 'Error de autenticaciÃ³n');
     completeLogin(data);
   };
 
@@ -517,7 +494,7 @@ export default function App() {
     setUser(null);
     setUserMenuOpen(false);
     setView('home');
-    showToast('Sesión cerrada');
+    showToast('SesiÃ³n cerrada');
   };
 
   const openVideo = async (video) => {
@@ -555,7 +532,7 @@ export default function App() {
     const res = await fetch(`${API_URL}/videos/${activeVideo.id}/like`, { method: 'POST', headers: authHeaders });
     const data = await res.json();
     setActiveVideo({ ...activeVideo, likes: data.likes, isLiked: data.isLiked });
-    showToast(data.isLiked ? 'Añadido a Videos que me gustan' : 'Quitado de Videos que me gustan');
+    showToast(data.isLiked ? 'AÃ±adido a Videos que me gustan' : 'Quitado de Videos que me gustan');
   };
 
   const handleSubscribe = async (channelId) => {
@@ -572,7 +549,7 @@ export default function App() {
         channel: { ...selectedChannel.channel, isSubscribed: data.isSubscribed, subscribers_count: data.subscribers_count }
       });
     }
-    showToast(data.isSubscribed ? 'Suscripción activada' : 'Suscripción cancelada');
+    showToast(data.isSubscribed ? 'SuscripciÃ³n activada' : 'SuscripciÃ³n cancelada');
   };
 
   const handleComment = async (e) => {
@@ -634,7 +611,7 @@ export default function App() {
           </button>
           <div onClick={() => navigateFeed('home')} className="flex items-center gap-2 cursor-pointer">
             <div className="bg-red-600 w-8 h-6 rounded-lg flex items-center justify-center shadow-md shadow-red-600/20">
-              <span className="text-white text-xs font-bold">▶</span>
+              <span className="text-white text-xs font-bold">â–¶</span>
             </div>
             <span className="font-bold text-lg tracking-tight">TubePro</span>
           </div>
@@ -645,7 +622,7 @@ export default function App() {
             <div className="flex w-full bg-[#121212] border border-zinc-700/90 rounded-full overflow-hidden focus-within:border-blue-500">
               <input
                 type="text"
-                placeholder="Buscar videos, canales o categorías..."
+                placeholder="Buscar videos, canales o categorÃ­as..."
                 value={searchQuery}
                 onFocus={() => setSearchDropdownOpen(true)}
                 onChange={(e) => { setSearchQuery(e.target.value); setSearchDropdownOpen(true); }}
@@ -669,7 +646,7 @@ export default function App() {
           {searchDropdownOpen && searchHistory.length > 0 && (
             <div className="absolute top-11 left-0 right-0 bg-[#1b1b1b] border border-zinc-700 rounded-2xl shadow-2xl py-2 z-50">
               <div className="flex items-center justify-between px-4 py-1 text-[11px] text-zinc-400">
-                <span className="flex items-center gap-1.5 font-medium"><History size={13} /> Búsquedas guardadas</span>
+                <span className="flex items-center gap-1.5 font-medium"><History size={13} /> BÃºsquedas guardadas</span>
                 <button type="button" onClick={clearSearchHistory} className="text-blue-400 hover:underline flex items-center gap-1">
                   <RotateCcw size={11} /> Borrar todo
                 </button>
@@ -685,7 +662,7 @@ export default function App() {
                     type="button"
                     onClick={(e) => deleteSearchItem(e, item.id)}
                     className="text-zinc-500 hover:text-red-400 p-1 rounded"
-                    title="Eliminar búsqueda"
+                    title="Eliminar bÃºsqueda"
                   >
                     <X size={14} />
                   </button>
@@ -717,7 +694,7 @@ export default function App() {
                     <Avatar name={user.channel_name} color={user.avatar_color} url={user.avatar_url} size="w-10 h-10 text-sm" />
                     <div className="overflow-hidden">
                       <p className="font-semibold text-sm truncate">{user.channel_name}</p>
-                      <p className="text-xs text-zinc-400 truncate">@{user.username} • {user.provider || 'local'}</p>
+                      <p className="text-xs text-zinc-400 truncate">@{user.username} â€¢ {user.provider || 'local'}</p>
                     </div>
                   </div>
                   <button type="button" onClick={() => { setUserMenuOpen(false); openChannel(user.id); }} className="w-full px-4 py-2.5 text-left text-sm hover:bg-zinc-800 flex items-center gap-3">
@@ -730,7 +707,7 @@ export default function App() {
                     <User size={16} /> Cambiar de cuenta
                   </button>
                   <button type="button" onClick={logout} className="w-full px-4 py-2.5 text-left text-sm hover:bg-zinc-800 text-red-400 flex items-center gap-3 border-t border-zinc-800 mt-1">
-                    <LogOut size={16} /> Cerrar sesión
+                    <LogOut size={16} /> Cerrar sesiÃ³n
                   </button>
                 </div>
               )}
@@ -741,7 +718,7 @@ export default function App() {
               onClick={() => { setAuthMode('login'); setAuthError(''); setAuthModal(true); }}
               className="flex items-center gap-2 border border-zinc-700 hover:bg-blue-500/10 hover:border-blue-500 text-blue-400 px-3.5 py-1.5 rounded-full text-sm font-medium transition"
             >
-              <User size={16} /> Iniciar sesión
+              <User size={16} /> Iniciar sesiÃ³n
             </button>
           )}
         </div>
@@ -833,7 +810,7 @@ export default function App() {
                               : 'bg-white text-black hover:bg-zinc-200'
                           }`}
                         >
-                          {activeVideo.isSubscribed ? 'Suscrito ✓' : 'Suscribirse'}
+                          {activeVideo.isSubscribed ? 'Suscrito âœ“' : 'Suscribirse'}
                         </button>
                       )}
                     </div>
@@ -863,9 +840,9 @@ export default function App() {
 
                   <div className="bg-zinc-900 p-4 rounded-2xl mt-3 text-sm border border-zinc-800/80">
                     <p className="font-semibold text-zinc-200 mb-1">
-                      {activeVideo.views} visualizaciones • {activeVideo.category}
+                      {activeVideo.views} visualizaciones â€¢ {activeVideo.category}
                     </p>
-                    <p className="text-zinc-300 whitespace-pre-line">{activeVideo.description || 'Sin descripción.'}</p>
+                    <p className="text-zinc-300 whitespace-pre-line">{activeVideo.description || 'Sin descripciÃ³n.'}</p>
                   </div>
 
                   <div className="mt-6">
@@ -878,7 +855,7 @@ export default function App() {
                         type="text"
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
-                        placeholder={user ? (replyTo ? 'Escribe una respuesta...' : `Comentar como ${user.channel_name}...`) : 'Inicia sesión para comentar...'}
+                        placeholder={user ? (replyTo ? 'Escribe una respuesta...' : `Comentar como ${user.channel_name}...`) : 'Inicia sesiÃ³n para comentar...'}
                         className="flex-1 bg-transparent border-b border-zinc-700 py-2 focus:outline-none focus:border-white text-sm"
                       />
                       {replyTo && (
@@ -933,7 +910,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <div>
                   <h1 className="text-2xl font-bold">TubePro Studio</h1>
-                  <p className="text-sm text-zinc-400">Gestiona tus videos, calidad HLS (720p/480p) y métricas</p>
+                  <p className="text-sm text-zinc-400">Gestiona tus videos, calidad HLS (720p/480p) y mÃ©tricas</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -962,7 +939,7 @@ export default function App() {
                   </thead>
                   <tbody className="divide-y divide-zinc-800">
                     {studioVideos.length === 0 ? (
-                      <tr><td colSpan="5" className="p-8 text-center text-zinc-500">Aún no has subido ningún video.</td></tr>
+                      <tr><td colSpan="5" className="p-8 text-center text-zinc-500">AÃºn no has subido ningÃºn video.</td></tr>
                     ) : studioVideos.map((v) => (
                       <tr key={v.id} className="hover:bg-zinc-800/40">
                         <td className="p-4 flex items-center gap-3">
@@ -1008,7 +985,7 @@ export default function App() {
                   <Avatar name={selectedChannel.channel.channel_name} color={selectedChannel.channel.avatar_color} url={selectedChannel.channel.avatar_url} size="w-20 h-20 text-3xl" />
                   <div>
                     <h1 className="text-2xl font-bold">{selectedChannel.channel.channel_name}</h1>
-                    <p className="text-sm text-zinc-400">@{selectedChannel.channel.username} • {selectedChannel.channel.subscribers_count} suscriptores • {selectedChannel.videos.length} videos</p>
+                    <p className="text-sm text-zinc-400">@{selectedChannel.channel.username} â€¢ {selectedChannel.channel.subscribers_count} suscriptores â€¢ {selectedChannel.videos.length} videos</p>
                     <p className="text-xs text-zinc-400 mt-1">{selectedChannel.channel.bio}</p>
                   </div>
                 </div>
@@ -1020,7 +997,7 @@ export default function App() {
                       selectedChannel.channel.isSubscribed ? 'bg-zinc-800 text-white' : 'bg-white text-black'
                     }`}
                   >
-                    {selectedChannel.channel.isSubscribed ? 'Suscrito ✓' : 'Suscribirse'}
+                    {selectedChannel.channel.isSubscribed ? 'Suscrito âœ“' : 'Suscribirse'}
                   </button>
                 )}
               </div>
@@ -1059,14 +1036,14 @@ export default function App() {
 
               {view !== 'home' && (
                 <h2 className="text-xl font-bold mb-5">
-                  {view === 'subscriptions' ? 'Suscripciones' : view === 'history' ? 'Historial de reproducción' : 'Videos que te gustan'}
+                  {view === 'subscriptions' ? 'Suscripciones' : view === 'history' ? 'Historial de reproducciÃ³n' : 'Videos que te gustan'}
                 </h2>
               )}
 
               {videos.length === 0 ? (
                 <div className="text-center py-24 text-zinc-400">
-                  <p className="text-lg font-medium">No hay videos disponibles aquí todavía</p>
-                  <p className="text-sm mt-1">Inicia sesión (con Google o cuenta local) y pulsa <strong>Crear</strong> para subir tu primer video.</p>
+                  <p className="text-lg font-medium">No hay videos disponibles aquÃ­ todavÃ­a</p>
+                  <p className="text-sm mt-1">Inicia sesiÃ³n (con Google o cuenta local) y pulsa <strong>Crear</strong> para subir tu primer video.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
@@ -1119,8 +1096,8 @@ export default function App() {
           <div className="bg-[#181818] border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex justify-between items-center mb-4">
               <div className="flex items-center gap-2">
-                <div className="bg-red-600 px-2 py-0.5 rounded-lg text-white text-xs font-bold">▶</div>
-                <h2 className="text-lg font-bold">{authMode === 'login' ? 'Iniciar sesión en TubePro' : 'Crear cuenta en TubePro'}</h2>
+                <div className="bg-red-600 px-2 py-0.5 rounded-lg text-white text-xs font-bold">â–¶</div>
+                <h2 className="text-lg font-bold">{authMode === 'login' ? 'Iniciar sesiÃ³n en TubePro' : 'Crear cuenta en TubePro'}</h2>
               </div>
               <button type="button" onClick={() => setAuthModal(false)} className="text-zinc-400 hover:text-white"><X size={20} /></button>
             </div>
@@ -1157,11 +1134,11 @@ export default function App() {
               {authMode === 'register' && (
                 <>
                   <input name="username" required placeholder="Nombre de usuario" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
-                  <input name="channel_name" required placeholder="Nombre público del canal" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
+                  <input name="channel_name" required placeholder="Nombre pÃºblico del canal" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
                 </>
               )}
-              <input name="email" type="email" required placeholder="Correo electrónico" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
-              <input name="password" type="password" required placeholder="Contraseña" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
+              <input name="email" type="email" required placeholder="Correo electrÃ³nico" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
+              <input name="password" type="password" required placeholder="ContraseÃ±a" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm focus:border-blue-500 outline-none" />
 
               <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 py-2.5 rounded-xl font-semibold text-sm transition">
                 {authMode === 'login' ? 'Entrar' : 'Crear cuenta y canal'}
@@ -1170,9 +1147,9 @@ export default function App() {
 
             <div className="mt-4 text-center text-xs text-zinc-400">
               {authMode === 'login' ? (
-                <>¿No tienes cuenta? <button type="button" onClick={() => { setAuthMode('register'); setAuthError(''); }} className="text-blue-400 hover:underline font-medium">Crea una aquí</button></>
+                <>Â¿No tienes cuenta? <button type="button" onClick={() => { setAuthMode('register'); setAuthError(''); }} className="text-blue-400 hover:underline font-medium">Crea una aquÃ­</button></>
               ) : (
-                <>¿Ya tienes cuenta? <button type="button" onClick={() => { setAuthMode('login'); setAuthError(''); }} className="text-blue-400 hover:underline font-medium">Inicia sesión</button></>
+                <>Â¿Ya tienes cuenta? <button type="button" onClick={() => { setAuthMode('login'); setAuthError(''); }} className="text-blue-400 hover:underline font-medium">Inicia sesiÃ³n</button></>
               )}
             </div>
           </div>
@@ -1186,11 +1163,11 @@ export default function App() {
               <h2 className="text-lg font-bold">Publicar video en {user?.channel_name}</h2>
               <button type="button" onClick={() => setShowUploadModal(false)}><X size={20} /></button>
             </div>
-            <input name="title" required placeholder="Título atractivo del video" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm" />
+            <input name="title" required placeholder="TÃ­tulo atractivo del video" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm" />
             <select name="category" className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm">
               {CATEGORIES.filter(c => c !== 'Todo').map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <textarea name="description" rows="3" placeholder="Descripción, enlaces o capítulos..." className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm" />
+            <textarea name="description" rows="3" placeholder="DescripciÃ³n, enlaces o capÃ­tulos..." className="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2 text-sm" />
             <div className="border border-dashed border-zinc-700 rounded-xl p-4 text-center">
               <input type="file" name="video" accept="video/*" required className="w-full text-sm text-zinc-400" />
             </div>
@@ -1203,3 +1180,4 @@ export default function App() {
     </div>
   );
 }
+
