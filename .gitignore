@@ -8,3 +8,4 @@ build/
 Thumbs.db
 backend/uploads/
 backend/hls/
+*.bak
