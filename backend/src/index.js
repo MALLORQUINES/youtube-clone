@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -19,8 +19,19 @@ const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : nul
 
 const DATA_DIR = path.join(__dirname, '../data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
-const UPLOADS_DIR = path.join(__dirname, '../uploads');
-const STREAMS_DIR = path.join(__dirname, '../streams');
+const DEFAULT_TUBEPRO_UPLOADS = 'T:\\TubePro\\uploads';
+const DEFAULT_TUBEPRO_STREAMS = 'T:\\TubePro\\streams';
+
+const UPLOADS_DIR = process.env.UPLOADS_DIR
+  ? process.env.UPLOADS_DIR
+  : (fs.existsSync('T:\\') ? DEFAULT_TUBEPRO_UPLOADS : path.join(__dirname, '../uploads'));
+
+const STREAMS_DIR = process.env.STREAMS_DIR
+  ? process.env.STREAMS_DIR
+  : (fs.existsSync('T:\\') ? DEFAULT_TUBEPRO_STREAMS : path.join(__dirname, '../streams'));
+
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+fs.mkdirSync(STREAMS_DIR, { recursive: true });
 const DIST_DIR = path.join(__dirname, '../../frontend/dist');
 
 app.use(cors());
