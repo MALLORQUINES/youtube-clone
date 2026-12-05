@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
@@ -238,7 +238,7 @@ function authOptional(req, res, next) {
 
 function authRequired(req, res, next) {
   authOptional(req, res, () => {
-    if (!req.user) return res.status(401).json({ error: 'Debes iniciar sesión para realizar esta acción' });
+    if (!req.user) return res.status(401).json({ error: 'Debes iniciar sesiÃ³n para realizar esta acciÃ³n' });
     next();
   });
 }
@@ -260,11 +260,11 @@ app.post('/api/auth/register', async (req, res) => {
   try {
     const { username, email, password, channel_name } = req.body;
     if (!username || !email || !password) {
-      return res.status(400).json({ error: 'Completa usuario, correo y contraseña' });
+      return res.status(400).json({ error: 'Completa usuario, correo y contraseÃ±a' });
     }
     const normalizedEmail = email.toLowerCase().trim();
     if (db.users.some(u => u.email === normalizedEmail || u.username.toLowerCase() === username.toLowerCase())) {
-      return res.status(400).json({ error: 'Ese usuario o correo ya está registrado' });
+      return res.status(400).json({ error: 'Ese usuario o correo ya estÃ¡ registrado' });
     }
 
     const colors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
@@ -298,7 +298,7 @@ app.post('/api/auth/login', async (req, res) => {
     const { email, password } = req.body;
     const user = db.users.find(u => u.email === (email || '').toLowerCase().trim());
     if (!user || !user.password_hash || !(await bcrypt.compare(password || '', user.password_hash))) {
-      return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
+      return res.status(401).json({ error: 'Correo o contraseÃ±a incorrectos' });
     }
     const { password_hash: _, ...safeUser } = user;
     res.json({ token: signUserToken(safeUser), user: safeUser });
@@ -334,7 +334,7 @@ app.post('/api/auth/google', async (req, res) => {
         })
       );
     }
-    res.status(400).json({ error: 'Configura GOOGLE_CLIENT_ID en backend/.env o envía perfil' });
+    res.status(400).json({ error: 'Configura GOOGLE_CLIENT_ID en backend/.env o envÃ­a perfil' });
   } catch (err) {
     res.status(401).json({ error: `Error verificando Google: ${err.message}` });
   }
@@ -348,7 +348,7 @@ app.post('/api/auth/facebook', async (req, res) => {
         `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`
       );
       const fbData = await fbRes.json();
-      if (fbData.error) return res.status(401).json({ error: fbData.error.message || 'Token de Facebook inválido' });
+      if (fbData.error) return res.status(401).json({ error: fbData.error.message || 'Token de Facebook invÃ¡lido' });
       return res.json(
         upsertOAuthUser({
           provider: 'facebook',
@@ -370,7 +370,7 @@ app.post('/api/auth/facebook', async (req, res) => {
         })
       );
     }
-    res.status(400).json({ error: 'Configura FACEBOOK_APP_ID en backend/.env o envía perfil' });
+    res.status(400).json({ error: 'Configura FACEBOOK_APP_ID en backend/.env o envÃ­a perfil' });
   } catch (err) {
     res.status(401).json({ error: `Error verificando Facebook: ${err.message}` });
   }
@@ -394,7 +394,7 @@ app.get('/api/searches', authOptional, (req, res) => {
 
 app.post('/api/searches', authOptional, (req, res) => {
   const term = (req.body.term || '').trim();
-  if (!term) return res.status(400).json({ error: 'Término vacío' });
+  if (!term) return res.status(400).json({ error: 'TÃ©rmino vacÃ­o' });
   const ownerKey = req.user ? req.user.id : 'guest';
 
   const existing = db.search_history.find(s => s.owner_key === ownerKey && s.term.toLowerCase() === term.toLowerCase());
@@ -453,7 +453,7 @@ app.post('/api/videos/upload', authRequired, upload.single('video'), (req, res) 
       hls_url: null,
       qualities: null,
       thumbnail_url: null,
-      category: category || 'Tecnología',
+      category: category || 'TecnologÃ­a',
       created_at: new Date().toISOString()
     };
 
@@ -514,6 +514,7 @@ app.delete('/api/videos/:id', authRequired, (req, res) => {
   const idx = db.videos.findIndex(v => v.id === id && v.user_id === req.user.id);
   if (idx === -1) return res.status(404).json({ error: 'Video no encontrado' });
 
+  const removedVideo = db.videos[idx];
   db.videos.splice(idx, 1);
   db.comments = db.comments.filter(c => c.video_id !== id);
   db.video_likes = db.video_likes.filter(l => l.video_id !== id);
@@ -522,6 +523,10 @@ app.delete('/api/videos/:id', authRequired, (req, res) => {
 
   const streamDir = path.join(STREAMS_DIR, id);
   if (fs.existsSync(streamDir)) fs.rmSync(streamDir, { recursive: true, force: true });
+  if (removedVideo?.upload_filename) {
+    const rawUpload = path.join(UPLOADS_DIR, removedVideo.upload_filename);
+    if (fs.existsSync(rawUpload)) fs.unlinkSync(rawUpload);
+  }
   res.json({ ok: true });
 });
 
