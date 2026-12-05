@@ -1,0 +1,49 @@
+{
+  "users": [
+    {
+      "id": "b00eb6ed-2da0-4f55-8609-52a08e2c84ab",
+      "username": "canal_google",
+      "email": "canal.google@gmail.com",
+      "password_hash": null,
+      "provider": "google",
+      "provider_id": "google_account_user",
+      "channel_name": "Canal Google",
+      "avatar_color": "#10b981",
+      "avatar_url": null,
+      "bio": "Canal conectado con GOOGLE en TubePro.",
+      "created_at": "2026-12-05T21:27:04.281Z"
+    },
+    {
+      "id": "1bd15a4f-b421-42c3-ba6b-b157467a2db1",
+      "username": "canal_facebook",
+      "email": "canal.facebook@meta.local",
+      "password_hash": null,
+      "provider": "facebook",
+      "provider_id": "fb_account_user",
+      "channel_name": "Canal Facebook",
+      "avatar_color": "#10b981",
+      "avatar_url": null,
+      "bio": "Canal conectado con FACEBOOK en TubePro.",
+      "created_at": "2026-12-05T21:27:20.194Z"
+    },
+    {
+      "id": "0bb1f694-572c-4fc1-8214-87056605ae62",
+      "username": "juan_costa_ruiz",
+      "email": "costaruizjuan0@gmail.com",
+      "password_hash": null,
+      "provider": "google",
+      "provider_id": "107811125996728223946",
+      "channel_name": "Juan costa ruiz",
+      "avatar_color": "#3b82f6",
+      "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKSj0KAiEZofJuwBEuw6-bsoemii0yTD9SgCW9650IWaFYTJM1J=s96-c",
+      "bio": "Canal conectado con GOOGLE en TubePro.",
+      "created_at": "2026-12-05T21:37:37.111Z"
+    }
+  ],
+  "videos": [],
+  "comments": [],
+  "subscriptions": [],
+  "video_likes": [],
+  "watch_history": [],
+  "search_history": []
+}

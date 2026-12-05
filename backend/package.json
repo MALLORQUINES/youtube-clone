@@ -1,0 +1,25 @@
+{
+  "name": "youtube-backend",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "worker": "node src/workers/transcoder.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.500.0",
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^5.4.0",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^4.18.2",
+    "fluent-ffmpeg": "^2.1.2",
+    "google-auth-library": "^11.3.4",
+    "ioredis": "^5.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^3.3.2",
+    "pg": "^8.11.3",
+    "uuid": "^9.0.1"
+  }
+}
