@@ -588,6 +588,28 @@ app.delete('/api/videos/:id', authRequired, (req, res) => {
   res.json({ ok: true });
 });
 
+app.patch('/api/videos/:id', authRequired, (req, res) => {
+  const { id } = req.params;
+  const video = db.videos.find(v => v.id === id && v.user_id === req.user.id);
+  if (!video) return res.status(404).json({ error: 'Video no encontrado' });
+
+  const { title, description, category } = req.body || {};
+  if (typeof title === 'string') {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return res.status(400).json({ error: 'El titulo no puede estar vacio' });
+    video.title = cleanTitle;
+  }
+  if (typeof description === 'string') {
+    video.description = description.trim();
+  }
+  if (typeof category === 'string' && category.trim()) {
+    video.category = category.trim();
+  }
+  video.updated_at = new Date().toISOString();
+  saveDB();
+  res.json(video);
+});
+
 app.get('/api/videos/:id', authOptional, (req, res) => {
   const { id } = req.params;
   const video = db.videos.find(v => v.id === id);
