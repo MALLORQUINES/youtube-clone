@@ -9,3 +9,4 @@ Thumbs.db
 backend/uploads/
 backend/hls/
 *.bak
+backend/streams/
