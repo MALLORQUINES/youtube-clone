@@ -7,6 +7,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const ffmpeg = require('fluent-ffmpeg');
 
+const path = require('path');
+const fs = require('fs');
+
 function resolveFfmpegPath() {
   if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
     return process.env.FFMPEG_PATH;
@@ -45,8 +48,6 @@ if (detectedFfmpeg) {
   ffmpeg.setFfmpegPath(detectedFfmpeg);
 }
 const { OAuth2Client } = require('google-auth-library');
-const path = require('path');
-const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -55,21 +56,28 @@ const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 
 const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
 
-const DATA_DIR = path.join(__dirname, '../data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
+const HAS_T_DRIVE = fs.existsSync('T:\\');
+const DEFAULT_TUBEPRO_DATA = 'T:\\TubePro\\data';
 const DEFAULT_TUBEPRO_UPLOADS = 'T:\\TubePro\\uploads';
 const DEFAULT_TUBEPRO_STREAMS = 'T:\\TubePro\\streams';
 
+const DATA_DIR = process.env.DATA_DIR
+  ? process.env.DATA_DIR
+  : (HAS_T_DRIVE ? DEFAULT_TUBEPRO_DATA : path.join(__dirname, '../data'));
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+
 const UPLOADS_DIR = process.env.UPLOADS_DIR
   ? process.env.UPLOADS_DIR
-  : (fs.existsSync('T:\\') ? DEFAULT_TUBEPRO_UPLOADS : path.join(__dirname, '../uploads'));
+  : (HAS_T_DRIVE ? DEFAULT_TUBEPRO_UPLOADS : path.join(__dirname, '../uploads'));
 
 const STREAMS_DIR = process.env.STREAMS_DIR
   ? process.env.STREAMS_DIR
-  : (fs.existsSync('T:\\') ? DEFAULT_TUBEPRO_STREAMS : path.join(__dirname, '../streams'));
+  : (HAS_T_DRIVE ? DEFAULT_TUBEPRO_STREAMS : path.join(__dirname, '../streams'));
 
+fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(STREAMS_DIR, { recursive: true });
+console.log(`Almacenamiento -> Data: ${DATA_DIR} | Uploads: ${UPLOADS_DIR} | Streams: ${STREAMS_DIR}`);
 const DIST_DIR = path.join(__dirname, '../../frontend/dist');
 
 app.use(cors());

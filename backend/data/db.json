@@ -40,10 +40,42 @@
       "created_at": "2026-12-05T21:37:37.111Z"
     }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "id": "40d2d780-3bf8-4649-aca0-a255cad0eede",
+      "user_id": "0bb1f694-572c-4fc1-8214-87056605ae62",
+      "title": "prueba 1",
+      "description": "prueba",
+      "channel_name": "Juan costa ruiz",
+      "views": 1,
+      "likes": 1,
+      "status": "ready",
+      "upload_filename": "c513371f872679ee2fb5e1ddf87a465f",
+      "hls_url": "http://localhost:4000/streams/40d2d780-3bf8-4649-aca0-a255cad0eede/master.m3u8",
+      "qualities": {
+        "auto": "http://localhost:4000/streams/40d2d780-3bf8-4649-aca0-a255cad0eede/master.m3u8",
+        "720p": "http://localhost:4000/streams/40d2d780-3bf8-4649-aca0-a255cad0eede/720p/index.m3u8",
+        "480p": "http://localhost:4000/streams/40d2d780-3bf8-4649-aca0-a255cad0eede/480p/index.m3u8"
+      },
+      "thumbnail_url": "http://localhost:4000/streams/40d2d780-3bf8-4649-aca0-a255cad0eede/thumb.jpg",
+      "category": "Tecnología",
+      "created_at": "2026-12-05T23:56:36.478Z"
+    }
+  ],
   "comments": [],
   "subscriptions": [],
-  "video_likes": [],
-  "watch_history": [],
+  "video_likes": [
+    {
+      "user_id": "0bb1f694-572c-4fc1-8214-87056605ae62",
+      "video_id": "40d2d780-3bf8-4649-aca0-a255cad0eede"
+    }
+  ],
+  "watch_history": [
+    {
+      "user_id": "0bb1f694-572c-4fc1-8214-87056605ae62",
+      "video_id": "40d2d780-3bf8-4649-aca0-a255cad0eede",
+      "watched_at": "2026-12-05T23:59:37.684Z"
+    }
+  ],
   "search_history": []
 }
